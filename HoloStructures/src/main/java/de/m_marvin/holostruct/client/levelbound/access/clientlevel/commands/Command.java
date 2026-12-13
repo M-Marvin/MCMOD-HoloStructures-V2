@@ -8,7 +8,7 @@ import de.m_marvin.holostruct.client.ClientConfig;
 
 /**
  * An command send to the server and waiting for response.
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  * @param <T> Type of the result of this command
  */

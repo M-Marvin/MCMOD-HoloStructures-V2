@@ -19,7 +19,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 
 /**
  * The client side configuration file.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class ClientConfig {
 	

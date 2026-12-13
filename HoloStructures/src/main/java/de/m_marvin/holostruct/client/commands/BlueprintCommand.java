@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Command used to manage blueprints and their files
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlueprintCommand {
 	

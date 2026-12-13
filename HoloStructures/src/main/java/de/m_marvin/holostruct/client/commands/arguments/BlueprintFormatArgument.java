@@ -17,7 +17,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 
 /**
  * Argument for an blueprint file format
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlueprintFormatArgument implements ArgumentType<BlueprintFormat> {
 

@@ -18,7 +18,7 @@ import net.minecraft.client.renderer.RenderType;
 
 /**
  * The buffer contains holds the multi buffer sources for each {@link BlockHoloState}.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramBufferContainer {
 
@@ -42,7 +42,7 @@ public class HologramBufferContainer {
 	
 	/**
 	 * The holographic buffer source holds one buffer source for each {@link RenderType}
-	 * @author Marvin Koehler
+	 * @author M_Marvin
 	 */
 	public static class HolographicBufferSource implements MultiBufferSource {
 		

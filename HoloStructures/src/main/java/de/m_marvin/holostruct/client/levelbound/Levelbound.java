@@ -9,14 +9,14 @@ import de.m_marvin.holostruct.client.levelbound.access.NoAccessAccessor;
 
 /**
  * This class manages the access to the server level from client side using the {@link IRemoteLevelAccessor} implementations.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class Levelbound {
 	
 	/**
 	 * The access level determines which actions are possible on the {@link IRemoteLevelAccessor}.
 	 * The access level is determined based on if the mod is available on server side, and on an permission config queried from the server.
-	 * @author Marvin Koehler
+	 * @author M_Marvin
 	 */
 	public static enum AccessLevel {
 		NO_ACCESS(false, false, false, false),

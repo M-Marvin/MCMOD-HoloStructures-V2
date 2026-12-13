@@ -7,7 +7,7 @@ import de.m_marvin.holostruct.client.levelbound.access.serverlevel.ServerLevelAc
 
 /**
  * An interface implemented by {@link ServerLevelAccessorImpl} and {@link ClientLevelAccessorImpl} used for accessing the level from the client
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  */
 public interface IRemoteLevelAccessor extends IAsyncStructAccessor, IFakeLevelAccess {

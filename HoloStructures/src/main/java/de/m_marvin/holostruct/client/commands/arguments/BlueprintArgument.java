@@ -16,7 +16,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 
 /**
  * Argument for blueprint a loaded blueprint name
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlueprintArgument implements ArgumentType<String> {
 

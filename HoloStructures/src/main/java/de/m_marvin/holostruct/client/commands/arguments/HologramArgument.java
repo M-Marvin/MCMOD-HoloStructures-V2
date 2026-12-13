@@ -16,7 +16,7 @@ import net.minecraft.commands.SharedSuggestionProvider;
 
 /**
  * Argument for an hologram name
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramArgument implements ArgumentType<String> {
 

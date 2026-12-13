@@ -16,7 +16,7 @@ import net.minecraft.SharedConstants;
  * An implementation of {@link IBlueprintParser} for the .schem format.
  * Supports the sub-formats Sponge-1 up to Sponge-3
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class SchemParser implements IBlueprintParser {
 	

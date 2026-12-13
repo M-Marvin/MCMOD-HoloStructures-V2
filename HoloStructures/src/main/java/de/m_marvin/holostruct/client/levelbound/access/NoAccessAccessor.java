@@ -21,7 +21,7 @@ import net.minecraft.world.phys.AABB;
  * Special case implementation of {@link IRemoteLevelAccessor}, returned from {@link Levelbound} if no level is available at all.
  * This is only active if the player has not yet yoined any level or server or the server denies all access to the level.
  * <b>NOTE</b>: This implementation just always denies every request with an {@link AccessDeniedException}
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class NoAccessAccessor implements IRemoteLevelAccessor {
 

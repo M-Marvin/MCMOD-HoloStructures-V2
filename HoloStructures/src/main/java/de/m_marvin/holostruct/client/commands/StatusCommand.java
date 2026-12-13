@@ -11,7 +11,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Command used to print the status of the levelbound access level
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class StatusCommand {
 	

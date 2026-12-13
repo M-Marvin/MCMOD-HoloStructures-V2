@@ -29,7 +29,7 @@ import net.minecraft.Util;
 /**
  * An implementation of {@link IBlueprintParser} for the pre 1.13 .schematic format.
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class SchematicParser implements IBlueprintParser {
 

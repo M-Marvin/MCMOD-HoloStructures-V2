@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  * Represents an entry in the game registry.
  * Works the same as the ResourceLocation class
 
- * @author Marvin Köhler
+ * @author M_Marvin
  */
 public class RegistryName {
 	

@@ -42,7 +42,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * This is the main class used to construct actual game instances of their respective blueprint data types and do the reverse.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class TypeConverter {
 	

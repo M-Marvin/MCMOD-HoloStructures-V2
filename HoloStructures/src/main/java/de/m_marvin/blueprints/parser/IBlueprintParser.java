@@ -11,7 +11,7 @@ import de.m_marvin.blueprints.api.IStructAccessor;
 /**
  * An blueprint parser is basically an implementation of an specific file format, and can only load that specific format it is designed for
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public interface IBlueprintParser {
 	

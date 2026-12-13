@@ -66,7 +66,6 @@ public class PixelArtGenerator {
 		this.colorMap.clear();
 		this.blockColors.clear();
 		
-		@SuppressWarnings("resource")
 		BlockGetter level = Minecraft.getInstance().level;
 		
 		BuiltInRegistries.BLOCK.entrySet().stream()
@@ -284,7 +283,6 @@ public class PixelArtGenerator {
 		if (configuration != null) {
 
 			BlockConfiguration fconfig = configuration;
-			@SuppressWarnings("resource")
 			BlockState preferedStableState = PlacementHelperFakeLevel.getStablePlacementState(
 					Minecraft.getInstance().level, 
 					configuration.state().getBlock(), 

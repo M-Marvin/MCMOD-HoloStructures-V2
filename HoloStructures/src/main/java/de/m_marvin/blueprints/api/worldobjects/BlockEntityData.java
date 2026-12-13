@@ -11,7 +11,7 @@ import de.m_marvin.univec.impl.Vec3i;
  * This class represents an block entitiy's data.<br>
  * It contains its block position, its registry name and its nbt data compound
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlockEntityData {
 	

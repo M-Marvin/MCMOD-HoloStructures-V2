@@ -10,7 +10,7 @@ import net.neoforged.bus.api.Event;
  * Custom Mixin event for client sided block update detection.
  * Does detect changes on blocks even if thei did not generate any updates.
  * Fired from the {@link ClientBlockStateDetection} mixin.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class ClientBlockEvent extends Event {
 		

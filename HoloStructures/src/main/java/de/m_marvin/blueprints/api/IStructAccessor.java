@@ -9,7 +9,7 @@ import de.m_marvin.univec.impl.Vec3i;
 
 /**
  * Interface that defines the methods used to interact with structures represented by the {@link BlockStateData}, {@link BlockEntityData} and {@link EntityData} classes.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public interface IStructAccessor {
 	

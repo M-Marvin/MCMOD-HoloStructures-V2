@@ -12,7 +12,7 @@ import de.m_marvin.blueprints.api.RegistryName;
  * This class represents an block's data.<br>
  * It contains its registry name and its block state properties as string2string map.
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlockStateData {
 	

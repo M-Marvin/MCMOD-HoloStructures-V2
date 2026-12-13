@@ -14,7 +14,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Mixin for the custom {@link ClientBlockEvent} event
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 @Mixin(ClientLevel.class)
 public class ClientBlockStateDetection {

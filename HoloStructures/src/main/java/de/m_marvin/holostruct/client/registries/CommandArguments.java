@@ -15,7 +15,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Registry for the mods client side commands
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class CommandArguments {
 

@@ -18,7 +18,7 @@ import de.m_marvin.blueprints.parser.SchematicParser;
  * An class combining all imnplementations of {@link IBlueprintParser}.
  * Automatically identifies the format of an file and selects the required parser.
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlueprintLoader {
 	
@@ -30,7 +30,7 @@ public class BlueprintLoader {
 	
 	/**
 	 * The supported formats of {@link BluprintLoader}
-	 * @author Marvin Koehler
+	 * @author M_Marvin
 	 */
 	public static enum BlueprintFormat {
 		NBT("nbt"),

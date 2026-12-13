@@ -8,7 +8,7 @@ import net.minecraft.client.multiplayer.ClientPacketListener;
 
 /**
  * An levelbound package that was sent to server and is waiting for response.
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  * @param <P> The package type
  * @param <T> The packages response type

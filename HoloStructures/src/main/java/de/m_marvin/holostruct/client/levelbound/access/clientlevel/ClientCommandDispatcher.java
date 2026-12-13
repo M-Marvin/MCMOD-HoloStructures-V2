@@ -20,7 +20,7 @@ import net.minecraft.locale.Language;
 
 /**
  * An helper class used for sending commands to the server and parsing theyr responses.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class ClientCommandDispatcher {
 	

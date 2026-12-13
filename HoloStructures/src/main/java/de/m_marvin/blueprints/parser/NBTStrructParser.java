@@ -27,7 +27,7 @@ import net.minecraft.SharedConstants;
 /**
  * An implementation of {@link IBlueprintParser} for the vanilla .nbt format.
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class NBTStrructParser implements IBlueprintParser {
 

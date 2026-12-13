@@ -1,7 +1,7 @@
 {
 
 "holostruct.commands.blueprint.logs.invalidblueprint": "§2Blueprint '%1$s§2' not found!",
-"holostruct.commands.blueprint.logs.listhead": "§2Errors in soading or saving:",
+"holostruct.commands.blueprint.logs.listhead": "§2Errors during loading or saving:",
 "holostruct.commands.blueprint.logs.noentry": "§a- no entries -",
 "holostruct.commands.blueprint.discard.invalidblueprint": "§2Blueprint '%1$s§2' does not exist!",
 "holostruct.commands.blueprint.discard.discarded": "§2Blueprint '%1$s§2' discarded",

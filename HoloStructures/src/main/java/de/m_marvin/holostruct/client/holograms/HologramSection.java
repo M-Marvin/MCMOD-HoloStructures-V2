@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * An hologram section is the smallest unit of an hologram.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramSection {
 	

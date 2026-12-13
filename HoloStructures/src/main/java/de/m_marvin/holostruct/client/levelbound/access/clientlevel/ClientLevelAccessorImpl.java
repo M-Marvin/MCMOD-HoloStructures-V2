@@ -35,7 +35,7 @@ import net.minecraft.world.phys.AABB;
  * The client level accessor is used if the mod is not installed on the server side.
  * It communicates with the server using various ways that are available without an server sided mod.
  * This implementation is usually slower than the @link {@link ServerLevelAccessorImpl}
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  */
 public class ClientLevelAccessorImpl implements IRemoteLevelAccessor {

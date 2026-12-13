@@ -2,7 +2,7 @@ package de.m_marvin.holostruct.client.levelbound.access;
 
 /**
  * This exception is thrown by {@link IRemoteLevelAccessor} implementations if the requested action is not possible because of access restrictions.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class AccessDeniedException extends RuntimeException {
 	

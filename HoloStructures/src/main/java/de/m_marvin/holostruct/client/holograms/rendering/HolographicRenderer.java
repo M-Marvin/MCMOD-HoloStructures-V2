@@ -12,7 +12,6 @@ import java.util.stream.Stream;
 
 import org.joml.Matrix4f;
 
-import com.google.gson.JsonSyntaxException;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.shaders.Uniform;
@@ -49,7 +48,6 @@ import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
-import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
@@ -61,8 +59,6 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.server.packs.resources.ResourceManager;
-import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -80,10 +76,10 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 
 /**
  * Manages the rendering of the holograms in the world.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 @EventBusSubscriber(modid=HoloStruct.MODID, bus=EventBusSubscriber.Bus.GAME, value=Dist.CLIENT)
-public class HolographicRenderer implements ResourceManagerReloadListener {
+public class HolographicRenderer {
 	
 	public static final Supplier<HologramManager> HOLOGRAM_MANAGER = () -> HoloStruct.CLIENT.HOLOGRAMS;
 	public static final Supplier<Camera> CAMERA = () -> Minecraft.getInstance().gameRenderer.getMainCamera();
@@ -104,7 +100,7 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 	private Int2ObjectMap<HologramRender> hologramRenders = new Int2ObjectArrayMap<>();
 	private BufferSource staticSource = MultiBufferSource.immediate(new ByteBufferBuilder(2000));
 	
-	private PostChainHandler postChain = new PostChainHandler();
+	private final PostChainHandler postChain = new PostChainHandler();
 	
 	@SubscribeEvent
 	public static void onRenderLevelLast(RenderLevelStageEvent event) {
@@ -122,6 +118,7 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 					target.setClearColor(0, 0.4F, 0, 0);
 					target.clear();
 				});
+				Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 				renderer.postChain.registerExternalTarget(LevelTargetBundle.MAIN_TARGET_ID, MAIN_TARGET.get());
 			}
 		} else if (event.getStage() == Stage.AFTER_LEVEL) {
@@ -162,12 +159,7 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 		poseStack.popPose();
 		
 	}
-
-	@Override
-	public void onResourceManagerReload(ResourceManager resourceManager) {
-		this.postChain.setPostChain(null);
-	}
-
+	
 	/**
 	 * Loads the specified shader as post effect for the holograms
 	 * @param postEffect THe location of the shader to load.
@@ -186,25 +178,10 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 	}
 	
 	private boolean _loadPostEffect(ResourceLocation postEffect) {
-		if (postEffect == null) {
-			this.postChain.setPostChain(null);
-			return true;
-		}
-		
-		try {
-			PostChain postChain = Minecraft.getInstance().getShaderManager().getPostChain(postEffect, POST_EFFECT_TARGET_IDS);
-			this.postChain.setPostChain(postChain);
-			return true;
-		} catch (JsonSyntaxException e) {
-			HoloStruct.LOGGER.warn("Failed to parse holographic post effect: {}", postEffect, e);
-			return false;
-		}
+		return this.postChain.setViewMode(postEffect, POST_EFFECT_TARGET_IDS);
 	}
 	
-	/**
-	 * Returns the currently active post effect
-	 */
-	public PostChainHandler getActivePostEffect() {
+	public PostChainHandler getPostEffectHandler() {
 		return this.postChain;
 	}
 	
@@ -524,9 +501,10 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 	protected void renderHologramBounds(PoseStack poseStack) {
 		
 		RenderTarget framebuffer = null;
-		if (this.postChain.hasPostChain()) {
+		if (!this.postChain.hasPostChain()) {
 			framebuffer = this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(BlockHoloState.NO_BLOCK));
-			if (framebuffer != null) framebuffer.bindWrite(true);
+			if (framebuffer != null)
+				framebuffer.bindWrite(true);
 		}
 		
 		hologramRenders.forEach((hid, hologram) -> {
@@ -610,7 +588,8 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 		});
 
 		if (this.postChain.hasPostChain()) {
-			if (framebuffer != null) framebuffer.unbindWrite();
+			if (framebuffer != null)
+				Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 		}
 		
 	}
@@ -639,7 +618,8 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 			RenderTarget framebuffer = null;
 			if (this.postChain.hasPostChain()) {
 				framebuffer = this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(holoState));
-				if (framebuffer != null) framebuffer.bindWrite(true);
+				if (framebuffer != null)
+					framebuffer.bindWrite(true);
 			}
 			
 			for (HologramRender hologramRender : hologramRenders.values()) {
@@ -675,7 +655,8 @@ public class HolographicRenderer implements ResourceManagerReloadListener {
 			}
 
 			if (this.postChain.hasPostChain()) {
-				if (framebuffer != null) framebuffer.unbindWrite();
+				if (framebuffer != null)
+					Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 			}
 			
 		});

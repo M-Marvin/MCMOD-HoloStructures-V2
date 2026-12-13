@@ -26,7 +26,7 @@ import it.unimi.dsi.fastutil.objects.Object2IntMap;
 /**
  * This is part of {@link SchemParser}, this class defines some functions used for the sub-format Sponge-2
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class SchemParserSponge2 {
 

@@ -18,7 +18,7 @@ import net.neoforged.neoforge.common.ModConfigSpec;
 /**
  * The server side config file.
  * Mostly called "permisson config"
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  */
 public class ServerConfig {

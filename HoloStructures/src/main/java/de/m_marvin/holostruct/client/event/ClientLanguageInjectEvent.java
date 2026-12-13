@@ -5,8 +5,8 @@ import net.neoforged.bus.api.Event;
 
 /**
  * Custom Mixin event for language change detection
- * Fired from the {@link ClientLanguageInjectEvent} mixin.
- * @author Marvin Koehler
+ * Fired from the {@link ClientLanguageInjectDetection} mixin.
+ * @author M_Marvin
  */
 public class ClientLanguageInjectEvent extends Event {
 	

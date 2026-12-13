@@ -11,7 +11,7 @@ import de.m_marvin.univec.impl.Vec3i;
 
 /**
  * Like the {@link IStructAccessor} but asynchronous
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public interface IAsyncStructAccessor {
 	

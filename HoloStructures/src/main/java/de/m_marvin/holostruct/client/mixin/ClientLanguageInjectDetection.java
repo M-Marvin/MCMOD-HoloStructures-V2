@@ -11,7 +11,7 @@ import net.neoforged.neoforge.common.NeoForge;
 
 /**
  * Mixin for the custom {@link ClientLanguageInjectEvent} event
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 @Mixin(Language.class)
 public class ClientLanguageInjectDetection {

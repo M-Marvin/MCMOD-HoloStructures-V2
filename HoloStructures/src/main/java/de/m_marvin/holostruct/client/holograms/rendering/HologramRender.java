@@ -25,14 +25,14 @@ import net.minecraft.world.level.ChunkPos;
 /**
  * Each {@link Hologram} has an holographic render instance on the {@link HolographicRenderer}.
  * Used to store the render data.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramRender {
 
 	/**
 	 * Each {@link HologramChunk} has an holographic chunk instance on the {@link HolographicRenderer}.
 	 * Used to store the render data.
-	 * @author Marvin Koehler
+	 * @author M_Marvin
 	 */
 	public static class HolographicChunk {
 		
@@ -40,7 +40,7 @@ public class HologramRender {
 		 * Each {@link HologramSection} has an holographic section instance on the {@link HolographicRenderer}.
 		 * The section instances get newly instantiated on each redraw.
 		 * Used to store the render data.
-		 * @author Marvin Koehler
+		 * @author M_Marvin
 		 */
 		public static class HolographicSectionCompiled {
 			

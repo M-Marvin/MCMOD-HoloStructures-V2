@@ -44,7 +44,7 @@ import net.minecraft.world.phys.AABB;
  * They are an implementation of {@link IStructAccessor} and rendered in the world using the {@link HologramRenderer}.
  * Unlike a {@link Blueprint}, a holograms internal structure matches the one of the real {@link Level} implementation.
  * It also implements {@link IFakeLevelAccess} which allows the block the hologram to be rendered more realistic.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class Hologram implements IBlueprintAcessor, IFakeLevelAccess {
 	
@@ -452,13 +452,11 @@ public class Hologram implements IBlueprintAcessor, IFakeLevelAccess {
 		return TypeConverter.blockEntity2data(HOLDER.get(), blockEntity);
 	}
 
-	@SuppressWarnings("resource")
 	@Override
 	public void addEntity(EntityData entity) {
 		addEntity(TypeConverter.data2entity(Minecraft.getInstance().level, entity));
 	}
 
-	@SuppressWarnings("resource")
 	@Override
 	public void addEntity(Vec3i blockPos, EntityData entity) {
 		addEntity(TypeConverter.data2entity(Minecraft.getInstance().level, entity));

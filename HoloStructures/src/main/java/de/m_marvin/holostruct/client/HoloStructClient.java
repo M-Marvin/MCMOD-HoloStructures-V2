@@ -45,7 +45,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 /**
  * The client side only instance of the mod.
  * This does only exist on the client side.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 @EventBusSubscriber(modid=HoloStruct.MODID, value=Dist.CLIENT, bus=Bus.GAME)
 public class HoloStructClient {
@@ -104,20 +104,17 @@ public class HoloStructClient {
 		HoloStruct.CLIENT.COMMAND_DISPATCHER.reloadReverseMap(event.getLanguage());
 	}
 	
-	@SuppressWarnings("resource")
 	public static void updateTaskInfo(int count, int completed) {
 		float progress = completed / (float) count * 100;
 		Minecraft.getInstance().gui.setOverlayMessage(Component.translatable("holostruct.actionbar.hologramupdate", String.format("%.2f", progress), completed, count), false);
 	}
 
-	@SuppressWarnings("resource")
 	public static void notifyTaskLimit(int taskCount) {
 		Minecraft.getInstance().gui.setOverlayMessage(Component.translatable("holostruct.actionbar.sectionlimit", taskCount, ClientConfig.AUTO_UPDATE_ALL.get()), false);
 	}
 
 	private static void updateAccessPermisson() {
 		if (ServerConfig.ALLOW_READ.get()) {
-			@SuppressWarnings("resource")
 			boolean serverMode = Minecraft.getInstance().player.connection.hasChannel(SetBlockStatePackage.TYPE);
 			
 			if (serverMode) {

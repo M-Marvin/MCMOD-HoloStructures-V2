@@ -8,7 +8,7 @@ import de.m_marvin.blueprints.api.Blueprint;
 /**
  * This class manages the loading and saving of blueprints.
  * Contains a map holding all currently loaded blueprints with their names.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class BlueprintManager {
 	

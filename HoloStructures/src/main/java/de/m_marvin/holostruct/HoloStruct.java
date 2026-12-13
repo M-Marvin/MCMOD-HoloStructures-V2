@@ -117,7 +117,7 @@ public class HoloStruct {
 
 	@SubscribeEvent
 	public static void onResourceReloadRegister(RegisterClientReloadListenersEvent event) {
-		event.registerReloadListener(HoloStruct.CLIENT.HOLORENDERER);
+		event.registerReloadListener(HoloStruct.CLIENT.HOLORENDERER.getPostEffectHandler());
 	}
 	
 	public static void handlePermissonRequest(QueryAccessPermissions pkg, IPayloadContext context) {

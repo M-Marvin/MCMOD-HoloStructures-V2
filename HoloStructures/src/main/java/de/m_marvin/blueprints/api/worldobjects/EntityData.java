@@ -11,7 +11,7 @@ import de.m_marvin.univec.impl.Vec3d;
  * This class represents an entitiy's data.<br>
  * It contains its position, its registry name and its nbt data compound
  * 
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class EntityData {
 	

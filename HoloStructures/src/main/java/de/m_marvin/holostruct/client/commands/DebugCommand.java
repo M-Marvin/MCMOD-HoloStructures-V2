@@ -20,7 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Command used for debuging purposes
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class DebugCommand {
 	
@@ -64,7 +64,6 @@ public class DebugCommand {
 		}
 	}
 	
-	@SuppressWarnings("resource")
 	public static int dumpFrame(CommandContext<CommandSourceStack> source, ResourceLocation framebufferName, String fileName) {
 		
 		if (!RenderSystem.isOnRenderThread()) {
@@ -74,7 +73,7 @@ public class DebugCommand {
 		
 		try {
 			
-			PostChainHandler postChain = HoloStruct.CLIENT.HOLORENDERER.getActivePostEffect();
+			PostChainHandler postChain = HoloStruct.CLIENT.HOLORENDERER.getPostEffectHandler();
 			if (postChain != null) {
 				RenderTarget framebuffer = postChain.getTarget(framebufferName);
 				if (framebuffer != null) {

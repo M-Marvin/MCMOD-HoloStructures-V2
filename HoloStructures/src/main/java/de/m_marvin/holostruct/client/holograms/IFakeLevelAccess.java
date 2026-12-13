@@ -45,14 +45,14 @@ import net.minecraft.world.ticks.LevelTickAccess;
 /**
  * An interface used to access data required for rendering.
  * Implemented by holograms to be able to be passed to vanilla render functions.
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  */
 public interface IFakeLevelAccess extends LevelAccessor {
 	
 	/**
 	 * Passed to render methods to redirect their requests for block and fluid states to other level instances
-	 * @author Marvin Koehler
+	 * @author M_Marvin
 	 */
 	public static class FakeLevelRedirected implements IFakeLevelAccess {
 		

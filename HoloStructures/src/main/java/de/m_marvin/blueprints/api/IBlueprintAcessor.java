@@ -4,7 +4,7 @@ import de.m_marvin.univec.impl.Vec3i;
 
 /**
  * Extends {@link IStructAccessor} for setting bounds and log errors when parsing or loading from an file
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  */
 public interface IBlueprintAcessor extends IStructAccessor {

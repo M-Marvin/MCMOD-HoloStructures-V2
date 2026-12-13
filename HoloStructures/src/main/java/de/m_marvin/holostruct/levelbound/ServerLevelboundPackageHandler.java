@@ -18,7 +18,7 @@ import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /**
  * Handles the levelbound packages received from the client
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class ServerLevelboundPackageHandler {
 	

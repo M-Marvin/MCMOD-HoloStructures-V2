@@ -5,7 +5,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 /**
  * Base of all levelbound packages used by the {@link ServerLevelAccessorImpl}
- * @author Marvin Koehler
+ * @author M_Marvin
  *
  * @param <T> Type of the response of the package
  */

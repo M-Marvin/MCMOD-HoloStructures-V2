@@ -11,7 +11,7 @@ import de.m_marvin.blueprints.api.Blueprint;
 import de.m_marvin.holostruct.HoloStruct;
 import de.m_marvin.holostruct.client.commands.arguments.BlueprintArgument;
 import de.m_marvin.holostruct.client.commands.arguments.HologramArgument;
-import de.m_marvin.holostruct.client.commands.arguments.ViewMode;
+import de.m_marvin.holostruct.client.commands.arguments.ViewModeArgument;
 import de.m_marvin.holostruct.client.holograms.Hologram;
 import de.m_marvin.holostruct.client.struktedit.StruktOrientator;
 import de.m_marvin.holostruct.utility.TypeConverter;
@@ -22,12 +22,13 @@ import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.coordinates.BlockPosArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Mirror;
 import net.minecraft.world.level.block.Rotation;
 
 /**
  * Command used to manage holograms
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramCommand {
 	
@@ -159,38 +160,20 @@ public class HologramCommand {
 		.then(
 				Commands.literal("viewmode")
 				.then(
-						Commands.literal("vanilla")
+						Commands.argument("viewmode", ViewModeArgument.viewmode())
 						.executes(source -> 
-								selectViewMode(source, ViewMode.VANILLA)
-						)
-				)
-				.then(
-						Commands.literal("base")
-						.executes(source -> 
-								selectViewMode(source, ViewMode.BASE)
-						)
-				)
-				.then(
-						Commands.literal("scanline")
-						.executes(source -> 
-								selectViewMode(source, ViewMode.SCANLINE)
-						)
-				)
-				.then(
-						Commands.literal("creeper")
-						.executes(source -> 
-								selectViewMode(source, ViewMode.CREEPER)
+								selectViewMode(source, ViewModeArgument.getViewMode(source, "viewmode"))
 						)
 				)
 		));
 	}
 	
-	public static int selectViewMode(CommandContext<CommandSourceStack> source, ViewMode viewMode) {
-		if (!HoloStruct.CLIENT.HOLORENDERER.loadPostEffect(viewMode.getPostEffect())) {
-			source.getSource().sendFailure(Component.translatable("holostruct.commands.hologram.viewmode.failed", viewMode.getName()));
+	public static int selectViewMode(CommandContext<CommandSourceStack> source, ResourceLocation viewMode) {
+		if (!HoloStruct.CLIENT.HOLORENDERER.loadPostEffect(viewMode)) {
+			source.getSource().sendFailure(Component.translatable("holostruct.commands.hologram.viewmode.failed", viewMode.toString()));
 			return 0;
 		}
-		source.getSource().sendSuccess(() -> Component.translatable("holostruct.commands.hologram.viewmode.enabled", viewMode.getName()), false);
+		source.getSource().sendSuccess(() -> Component.translatable("holostruct.commands.hologram.viewmode.enabled", viewMode.toString()), false);
 		return 1;
 	}
 	

@@ -11,7 +11,7 @@ import net.minecraft.resources.ResourceLocation;
  * Queries the permission config {@link ServerConfig} from the server.
  * If send from client to server, supplies the default config which the server save to an file is none exists yet.
  * If send from server to client, supplies the requested config from the server.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public record QueryAccessPermissions(String config) implements CustomPacketPayload {
 	

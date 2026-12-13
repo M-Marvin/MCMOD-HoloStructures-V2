@@ -25,7 +25,7 @@ import net.minecraft.network.chat.Component;
 
 /**
  * Argument for blueprint file path
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class FilePathArgument implements ArgumentType<String> {
 
@@ -43,7 +43,6 @@ public class FilePathArgument implements ArgumentType<String> {
 		 this.defaultFolder = defaultFolder;
 	}
 	
-	@SuppressWarnings("resource")
 	public static File resolvePath(String path) {
 		return new File(Minecraft.getInstance().gameDirectory, path).getAbsoluteFile();
 	}

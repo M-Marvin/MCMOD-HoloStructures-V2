@@ -14,7 +14,6 @@ public class AddEntityCommand extends Command<Boolean> {
 	private final EntityData data;
 	private final String entityDisplayName;
 	
-	@SuppressWarnings("resource")
 	public AddEntityCommand(EntityData entityData) {
 		this.position = entityData.getPosition();
 		this.data = entityData;

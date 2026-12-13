@@ -17,7 +17,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * An hologram chunk consists of {@link HologramSection}'s.
- * @author Marvin Koehler
+ * @author M_Marvin
  */
 public class HologramChunk {
 	
