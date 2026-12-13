@@ -1,19 +1,26 @@
 package de.m_marvin.holostruct.client.holograms.rendering;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
-import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.joml.Matrix4f;
 
+import com.google.common.base.Functions;
+import com.google.common.collect.Streams;
+import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
+import com.mojang.blaze3d.resource.CrossFrameResourcePool;
+import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.ByteBufferBuilder;
@@ -24,6 +31,7 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat.Mode;
 
 import de.m_marvin.holostruct.HoloStruct;
+import de.m_marvin.holostruct.client.event.GameWindowResizeEvent;
 import de.m_marvin.holostruct.client.holograms.BlockHoloState;
 import de.m_marvin.holostruct.client.holograms.Hologram;
 import de.m_marvin.holostruct.client.holograms.HologramChunk;
@@ -33,22 +41,21 @@ import de.m_marvin.holostruct.client.holograms.IFakeLevelAccess;
 import de.m_marvin.holostruct.client.holograms.rendering.HologramBufferContainer.HolographicBufferSource;
 import de.m_marvin.holostruct.client.holograms.rendering.HologramRender.HolographicChunk;
 import de.m_marvin.holostruct.client.holograms.rendering.HologramRender.HolographicChunk.HolographicSectionCompiled;
-import de.m_marvin.holostruct.client.holograms.rendering.posteffect.PostChainHandler;
 import de.m_marvin.holostruct.client.levelbound.access.IRemoteLevelAccessor;
 import de.m_marvin.holostruct.utility.UtilHelper;
 import it.unimi.dsi.fastutil.ints.Int2ObjectArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.CompiledShaderProgram;
 import net.minecraft.client.renderer.FogParameters;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.client.renderer.LevelTargetBundle;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
+import net.minecraft.client.renderer.PostChain;
 import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.client.renderer.block.BlockRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
@@ -59,6 +66,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.ChunkPos;
@@ -79,28 +88,98 @@ import net.neoforged.neoforge.client.model.data.ModelData;
  * @author M_Marvin
  */
 @EventBusSubscriber(modid=HoloStruct.MODID, bus=EventBusSubscriber.Bus.GAME, value=Dist.CLIENT)
-public class HolographicRenderer {
+public class HolographicRenderer implements ResourceManagerReloadListener {
 	
 	public static final Supplier<HologramManager> HOLOGRAM_MANAGER = () -> HoloStruct.CLIENT.HOLOGRAMS;
 	public static final Supplier<Camera> CAMERA = () -> Minecraft.getInstance().gameRenderer.getMainCamera();
 	public static final Supplier<BlockRenderDispatcher> BLOCK_RENDERER = () -> Minecraft.getInstance().getBlockRenderer();
 	public static final Supplier<BlockEntityRenderDispatcher> BLOCK_ENTITY_RENDERER = () -> Minecraft.getInstance().getBlockEntityRenderDispatcher();
 	public static final Supplier<EntityRenderDispatcher> ENTITY_RENDERER = () -> Minecraft.getInstance().getEntityRenderDispatcher();
+	public static final Supplier<ShaderManager> SHADER_MANAGER = () -> Minecraft.getInstance().getShaderManager();
 	
 	public static final Supplier<RenderTarget> MAIN_TARGET = () -> Minecraft.getInstance().getMainRenderTarget();
-	public static final Map<BlockHoloState, Supplier<RenderTarget>> HOLOGRAPHIC_TARGETS = BlockHoloState.renderedStates().stream().collect(Collectors.toMap(state -> state, 
-			state -> {
-				Function<BlockHoloState, RenderTarget> memfunc = Util.memoize(s -> new TextureTarget(MAIN_TARGET.get().width, MAIN_TARGET.get().height, true));
-				return () -> memfunc.apply(state);
-			}));
+
+	public static final Map<BlockHoloState, ResourceLocation> HOLOGRAPHIC_TARGETS = BlockHoloState.renderedStates().stream().collect(Collectors.toMap(state -> state, state -> ResourceLocation.fromNamespaceAndPath(HoloStruct.MODID, "holostate/" + state.toString().toLowerCase())));
+
+	public static final ResourceLocation VANILLA_VIEW_MODE = ResourceLocation.tryBuild("minecraft", "vanilla");
 	
-	public static final Map<BlockHoloState, ResourceLocation> HOLOGRAPHIC_TARGET_IDS = BlockHoloState.renderedStates().stream().collect(Collectors.toMap(state -> state, state -> ResourceLocation.fromNamespaceAndPath(HoloStruct.MODID, "holographic/" + state.toString().toLowerCase())));
-	public static final Set<ResourceLocation> POST_EFFECT_TARGET_IDS = Stream.concat(LevelTargetBundle.MAIN_TARGETS.stream(), HOLOGRAPHIC_TARGET_IDS.values().stream()).collect(Collectors.toSet());
+	/**
+	 * An implementation of the {@link PostChain.TargetBundle} interface inteded for use with a fixed set of custom {@link TextureTarget}s plus the {@link PostChain#MAIN_TARGET_ID}.
+	 * Handles creation of the {@link TextureTarget} instances and creation of the {@link FrameGraphBuilder} for every frame.
+	 * Also provides utility methods to clear and destroy the {@link TextureTarget}s.
+	 * @author M_Marvin
+	 */
+	public static class HolographicTargetBundle implements PostChain.TargetBundle {
+		
+		private final Map<ResourceLocation, RenderTarget> frameTargets;
+		private final Map<ResourceLocation, ResourceHandle<RenderTarget>> targetHandles;
+		
+		public static HolographicTargetBundle forTargets(Collection<ResourceLocation> customTargets, RenderTarget mainTarget) {
+			return new HolographicTargetBundle(
+				Streams.concat(customTargets.stream(), Stream.of(PostChain.MAIN_TARGET_ID))
+				.collect(Collectors.toMap(Functions.identity(), targetName -> 
+					targetName.equals(PostChain.MAIN_TARGET_ID) ? 
+						mainTarget : 
+						new TextureTarget(mainTarget.width, mainTarget.height, true)
+				))
+			);
+		}
+		
+		public HolographicTargetBundle(Map<ResourceLocation, RenderTarget> targets) {
+			this.frameTargets = Collections.unmodifiableMap(targets);
+			this.targetHandles = new HashMap<ResourceLocation, ResourceHandle<RenderTarget>>(this.frameTargets.size());
+		}
+		
+		public FrameGraphBuilder buildGraph() {
+			FrameGraphBuilder frameGraph = new FrameGraphBuilder();
+			this.targetHandles.clear();
+			for (var entry : this.frameTargets.entrySet()) {
+				this.targetHandles.put(entry.getKey(), frameGraph.importExternal(entry.getKey().getPath(), entry.getValue()));
+			}
+			return frameGraph;
+		}
+		
+		public void clear() {
+			for (var entry : this.frameTargets.entrySet()) {
+				if (entry.getKey().equals(PostChain.MAIN_TARGET_ID))
+					continue;
+				entry.getValue().clear();
+			}
+		}
+		
+		public void destroy() {
+			for (var entry : this.frameTargets.entrySet()) {
+				if (entry.getKey().equals(PostChain.MAIN_TARGET_ID))
+					continue;
+				entry.getValue().destroyBuffers();
+			}
+		}
+		
+		@Override
+		public void replace(ResourceLocation name, ResourceHandle<RenderTarget> handle) {
+			if (this.targetHandles.containsKey(name))
+				this.targetHandles.put(name, handle);
+		}
+
+		@Override
+		public ResourceHandle<RenderTarget> get(ResourceLocation name) {
+			return this.targetHandles.get(name);
+		}
+		
+	}
 	
 	private Int2ObjectMap<HologramRender> hologramRenders = new Int2ObjectArrayMap<>();
 	private BufferSource staticSource = MultiBufferSource.immediate(new ByteBufferBuilder(2000));
 	
-	private final PostChainHandler postChain = new PostChainHandler();
+	private final CrossFrameResourcePool resourcePool = new CrossFrameResourcePool(3);
+	private HolographicTargetBundle targets;
+	private PostChain postChain = null;
+	private ResourceLocation activePostEffect = null;
+	
+	@SubscribeEvent
+	public static void onWindowsResize(GameWindowResizeEvent event) {
+		HoloStruct.CLIENT.HOLORENDERER.resizeTargets(event.getWidth(), event.getHeight());
+	}
 	
 	@SubscribeEvent
 	public static void onRenderLevelLast(RenderLevelStageEvent event) {
@@ -110,24 +189,16 @@ public class HolographicRenderer {
 		if (event.getStage() == Stage.AFTER_SOLID_BLOCKS) {
 			renderer.recompileDirtyChunks();
 			
-			if (renderer.postChain.hasPostChain()) {
-				renderer.postChain.prepareForFrame();
-				BlockHoloState.renderedStates().forEach(state -> {
-					RenderTarget target = HOLOGRAPHIC_TARGETS.get(state).get();
-					renderer.postChain.registerExternalTarget(HOLOGRAPHIC_TARGET_IDS.get(state), target);
-					target.setClearColor(0, 0.4F, 0, 0);
-					target.clear();
-				});
-				Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
-				renderer.postChain.registerExternalTarget(LevelTargetBundle.MAIN_TARGET_ID, MAIN_TARGET.get());
+			if (renderer.hasActivePostEffect()) {
+				renderer.getTargets().clear();
 			}
 		} else if (event.getStage() == Stage.AFTER_LEVEL) {
-			if (renderer.postChain.hasPostChain()) {
-				try {
-					renderer.postChain.applyToFrame(MAIN_TARGET.get());
-				} catch (Exception e) {
-					HoloStruct.LOGGER.warn("Error in PostChain!", e);
-				}
+			if (renderer.hasActivePostEffect()) {
+				PostChainExtras.enableDepthTestOverride();				
+				FrameGraphBuilder frameGraph = renderer.targets.buildGraph();
+				renderer.postChain.addToFrame(frameGraph, MAIN_TARGET.get().width, MAIN_TARGET.get().height, renderer.targets);
+				frameGraph.execute(renderer.resourcePool);
+				PostChainExtras.disableDepthTestOverride();
 			}
 		}
 		
@@ -160,6 +231,21 @@ public class HolographicRenderer {
 		
 	}
 	
+	@Override
+	public void onResourceManagerReload(ResourceManager resourceManager) {
+		// auto reload post effect after resource reload, prevents the old instance from spaming GL errors
+		if (hasActivePostEffect()) {
+			loadPostEffect(this.activePostEffect);
+		}
+	}
+	
+	public boolean loadViewMode(ResourceLocation viewMode) {
+		ResourceLocation postEffect = HoloStruct.CLIENT.VIEW_MODE_MANAGER.getViewModeEffect(viewMode);
+		if (postEffect == null)
+			return false;
+		return loadPostEffect(postEffect);
+	}
+	
 	/**
 	 * Loads the specified shader as post effect for the holograms
 	 * @param postEffect THe location of the shader to load.
@@ -169,20 +255,65 @@ public class HolographicRenderer {
 		if (RenderSystem.isOnRenderThread()) {
 			return _loadPostEffect(postEffect);
 		} else {
-			try {
-				return CompletableFuture.supplyAsync(() -> _loadPostEffect(postEffect), HoloStruct.CLIENT.RENDER_EXECUTOR).get();
-			} catch (Exception e) {
+			return CompletableFuture.supplyAsync(() -> _loadPostEffect(postEffect), HoloStruct.CLIENT.RENDER_EXECUTOR).join();
+		}
+	}
+
+	private boolean _loadPostEffect(ResourceLocation postEffect) {
+		if (VANILLA_VIEW_MODE.equals(postEffect)) {
+			this.postChain = null;
+			this.activePostEffect = null;
+			if (this.targets != null)
+				this.targets.destroy();
+			this.targets = null;
+	        this.resourcePool.clear();
+	        return true;
+		}
+		try {
+			Set<ResourceLocation> targetIds = Streams.concat(HOLOGRAPHIC_TARGETS.values().stream(), Stream.of(PostChain.MAIN_TARGET_ID)).collect(Collectors.toSet());
+			this.postChain = SHADER_MANAGER.get().getPostChain(postEffect, targetIds);
+			if (this.postChain == null)
 				return false;
-			}
+			this.activePostEffect = postEffect;
+			resizeTargets(Minecraft.getInstance().getWindow().getWidth(), Minecraft.getInstance().getWindow().getHeight());
+			return true;
+		} catch (Exception e) {
+			HoloStruct.LOGGER.warn("Failed to parse holographic post effect: {}", postEffect, e);
+			return false;
 		}
 	}
 	
-	private boolean _loadPostEffect(ResourceLocation postEffect) {
-		return this.postChain.setViewMode(postEffect, POST_EFFECT_TARGET_IDS);
+	private void resizeTargets(int width, int height) {
+		if (RenderSystem.isOnRenderThread()) {
+			_resizeTargets(width, height);
+		} else {
+			CompletableFuture.runAsync(() -> _resizeTargets(width, height), HoloStruct.CLIENT.RENDER_EXECUTOR).join();
+		}
 	}
 	
-	public PostChainHandler getPostEffectHandler() {
+	private void _resizeTargets(int width, int height) {
+		if (!hasActivePostEffect())
+			return;
+		if (this.targets != null)
+			this.targets.destroy();
+		this.targets = HolographicTargetBundle.forTargets(HOLOGRAPHIC_TARGETS.values(), MAIN_TARGET.get());
+        this.resourcePool.clear();
+	}
+	
+	public boolean hasActivePostEffect() {
+		return this.activePostEffect != null && this.postChain != null;
+	}
+	
+	public ResourceLocation getActivePostEffect() {
+		return this.activePostEffect;
+	}
+	
+	public PostChain getPostChain() {
 		return this.postChain;
+	}
+	
+	public HolographicTargetBundle getTargets() {
+		return targets;
 	}
 	
 	public BufferSource getStaticSource() {
@@ -500,11 +631,11 @@ public class HolographicRenderer {
 	
 	protected void renderHologramBounds(PoseStack poseStack) {
 		
-		RenderTarget framebuffer = null;
-		if (!this.postChain.hasPostChain()) {
-			framebuffer = this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(BlockHoloState.NO_BLOCK));
+		ResourceHandle<RenderTarget> framebuffer = null;
+		if (hasActivePostEffect()) {
+			framebuffer = this.targets.get(HOLOGRAPHIC_TARGETS.get(BlockHoloState.NO_BLOCK)); //  this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(BlockHoloState.NO_BLOCK));
 			if (framebuffer != null)
-				framebuffer.bindWrite(true);
+				framebuffer.get().bindWrite(true);
 		}
 		
 		hologramRenders.forEach((hid, hologram) -> {
@@ -587,7 +718,7 @@ public class HolographicRenderer {
 			
 		});
 
-		if (this.postChain.hasPostChain()) {
+		if (hasActivePostEffect()) {
 			if (framebuffer != null)
 				Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 		}
@@ -615,11 +746,11 @@ public class HolographicRenderer {
 		
 		BlockHoloState.renderedStates().forEach((holoState) -> {
 
-			RenderTarget framebuffer = null;
-			if (this.postChain.hasPostChain()) {
-				framebuffer = this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(holoState));
+			ResourceHandle<RenderTarget> framebuffer = null;
+			if (hasActivePostEffect()) {
+				framebuffer = this.targets.get(HOLOGRAPHIC_TARGETS.get(holoState)); // this.postChain.getTarget(HOLOGRAPHIC_TARGET_IDS.get(holoState));
 				if (framebuffer != null)
-					framebuffer.bindWrite(true);
+					framebuffer.get().bindWrite(true);
 			}
 			
 			for (HologramRender hologramRender : hologramRenders.values()) {
@@ -654,7 +785,7 @@ public class HolographicRenderer {
 				poseStack.popPose();
 			}
 
-			if (this.postChain.hasPostChain()) {
+			if (hasActivePostEffect()) {
 				if (framebuffer != null)
 					Minecraft.getInstance().getMainRenderTarget().bindWrite(true);
 			}
@@ -675,11 +806,5 @@ public class HolographicRenderer {
 		pShader.setDefaultUniforms(Mode.TRIANGLES, RenderSystem.getModelViewMatrix(), pProjectionMatrix, Minecraft.getInstance().getWindow());
 		pShader.apply();
 	}
-
-	// TODO Shader Time
-//	@SuppressWarnings("resource")
-//	protected void setupPostEffectShader(EffectInstance shader) {
-//		shader.safeGetUniform("GameTime").set((float) (Minecraft.getInstance().level.getGameTime() & 0xFFFF) + Minecraft.getInstance().getFrameTime());
-//	}
 	
 }

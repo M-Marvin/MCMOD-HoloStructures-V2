@@ -12,11 +12,11 @@
 				},
 				{
 					"sampler_name": "Diffuse",
-					"target": "holostruct:holographic/wrong_data"
+					"target": "holostruct:holostate/wrong_data"
 				},
 				{
 					"sampler_name": "Depth",
-					"target": "holostruct:holographic/wrong_data",
+					"target": "holostruct:holostate/wrong_data",
 					"use_depth_buffer": true
 				}
 			],
@@ -74,11 +74,11 @@
 				},
 				{
 					"sampler_name": "Diffuse",
-					"target": "holostruct:holographic/wrong_state"
+					"target": "holostruct:holostate/wrong_state"
 				},
 				{
 					"sampler_name": "Depth",
-					"target": "holostruct:holographic/wrong_state",
+					"target": "holostruct:holostate/wrong_state",
 					"use_depth_buffer": true
 				}
 			],
@@ -136,11 +136,11 @@
 				},
 				{
 					"sampler_name": "Diffuse",
-					"target": "holostruct:holographic/wrong_block"
+					"target": "holostruct:holostate/wrong_block"
 				},
 				{
 					"sampler_name": "Depth",
-					"target": "holostruct:holographic/wrong_block",
+					"target": "holostruct:holostate/wrong_block",
 					"use_depth_buffer": true
 				}
 			],
@@ -198,11 +198,11 @@
 				},
 				{
 					"sampler_name": "Diffuse",
-					"target": "holostruct:holographic/no_block"
+					"target": "holostruct:holostate/no_block"
 				},
 				{
 					"sampler_name": "Depth",
-					"target": "holostruct:holographic/no_block",
+					"target": "holostruct:holostate/no_block",
 					"use_depth_buffer": true
 				}
 			],
@@ -244,7 +244,11 @@
 				{
                     "name": "Alpha",
                     "values": [ 0.8 ]
-                }
+                },
+				{
+					"name": "ScanSpeed",
+					"values": [ 2.0 ]
+				}
 			]
 		}
     ]

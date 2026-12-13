@@ -12,19 +12,19 @@ import com.mojang.blaze3d.pipeline.MainTarget;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
 
-import de.m_marvin.holostruct.client.holograms.rendering.posteffect.PostChainHandler;
+import de.m_marvin.holostruct.client.holograms.rendering.PostChainExtras;
 import net.minecraft.client.renderer.PostPass;
 
 @Debug(export = true)
 @Mixin(PostPass.class)
-public abstract class PostChainSelectiveInjection {
-
+public abstract class PostPassDepthTestOverride {
+	
 	@WrapOperation(
 			method = "lambda$addToFrame$1",
 			at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/RenderSystem;depthFunc(I)V")
 	)
 	private void enableDepthTesting(int originalGlMode, Operation<Void> original) {
-		if (PostChainHandler.isInjectSelectiveOverrideEnabled() && originalGlMode == 519) {
+		if (PostChainExtras.isDepthTestOverrideEnabled() && originalGlMode == 519) {
 			RenderSystem.enableDepthTest();
 			RenderSystem.depthFunc(GL11.GL_LESS);
 			RenderSystem.depthMask(true);
@@ -38,7 +38,7 @@ public abstract class PostChainSelectiveInjection {
 			at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/pipeline/RenderTarget;clear()V")
 	)
 	private boolean bypassMainFramebufferClear(RenderTarget instance) {
-		if (PostChainHandler.isInjectSelectiveOverrideEnabled() && instance instanceof MainTarget) return false;
+		if (PostChainExtras.isDepthTestOverrideEnabled() && instance instanceof MainTarget) return false;
 		return true;
 	}
 	

@@ -12,11 +12,11 @@
 				},
 				{
 					"sampler_name": "Diffuse",
-					"target": "holostruct:holographic/no_block"
+					"target": "holostruct:holostate/no_block"
 				},
 				{
 					"sampler_name": "Depth",
-					"target": "holostruct:holographic/no_block",
+					"target": "holostruct:holostate/no_block",
 					"use_depth_buffer": true
 				}
 			],

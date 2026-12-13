@@ -40,7 +40,7 @@ public class ViewModeArgument extends ResourceLocationArgument {
 			return Suggestions.empty();
 		} else {
 			return SharedSuggestionProvider.suggest(
-				HoloStruct.CLIENT.HOLORENDERER.getPostEffectHandler().getViewModes().stream().map(ResourceLocation::toString),
+				HoloStruct.CLIENT.VIEW_MODE_MANAGER.getViewModes().stream().map(ResourceLocation::toString),
 				builder
 			);
 		}

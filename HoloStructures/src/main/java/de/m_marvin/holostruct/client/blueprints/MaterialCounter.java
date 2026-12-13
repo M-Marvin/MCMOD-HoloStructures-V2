@@ -3,10 +3,14 @@ package de.m_marvin.holostruct.client.blueprints;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import de.m_marvin.blueprints.api.IBlueprintAcessor;
 import de.m_marvin.holostruct.utility.TypeConverter;
 import de.m_marvin.univec.impl.Vec3i;
+import net.minecraft.core.Holder.Reference;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -16,7 +20,6 @@ public class MaterialCounter {
 	
 	public static List<ItemStack> countMaterials(IBlueprintAcessor structure) {
 		
-		// TODO implement item drops and entitiy items
 		Map<Item, Integer> map = new HashMap<>();
 		
 		Vec3i min = structure.getBoundsMin();
@@ -37,6 +40,17 @@ public class MaterialCounter {
 					map.put(item, map.getOrDefault(item, 0) + 1);
 				}
 			}
+		}
+		
+		for (var entity : structure.getEntities()) {
+			
+			String namespace = entity.getEntityName().getNamespace();
+			String eggName = entity.getEntityName().getName() + "_spawn_egg";
+			ResourceLocation spawnEggName = ResourceLocation.tryBuild(namespace, eggName);
+			Optional<Reference<Item>> eggItem = BuiltInRegistries.ITEM.get(spawnEggName);
+			if (eggItem.isPresent())
+				map.put(eggItem.get().value(), map.getOrDefault(eggItem.get().value(), 0) + 1);
+			
 		}
 		
 		return map.entrySet().stream().map(e -> new ItemStack(e.getKey(), e.getValue())).toList();

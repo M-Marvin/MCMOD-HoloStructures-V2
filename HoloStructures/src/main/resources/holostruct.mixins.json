@@ -7,7 +7,9 @@
 	"client": [
 		"ClientBlockStateDetection",
 		"ClientLanguageInjectDetection",
-		"PostChainSelectiveInjection"
+		"PostPassDepthTestOverride",
+		"PostPassExtraUniforms",
+		"GameWindowResizeDetection"
 	],
 	"minVersion": "0.8",
 	"injectors": { "defaultRequire": 1 }

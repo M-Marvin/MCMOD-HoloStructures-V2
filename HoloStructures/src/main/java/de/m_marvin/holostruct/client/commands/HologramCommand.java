@@ -169,7 +169,7 @@ public class HologramCommand {
 	}
 	
 	public static int selectViewMode(CommandContext<CommandSourceStack> source, ResourceLocation viewMode) {
-		if (!HoloStruct.CLIENT.HOLORENDERER.loadPostEffect(viewMode)) {
+		if (!HoloStruct.CLIENT.HOLORENDERER.loadViewMode(viewMode)) {
 			source.getSource().sendFailure(Component.translatable("holostruct.commands.hologram.viewmode.failed", viewMode.toString()));
 			return 0;
 		}

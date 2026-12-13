@@ -4,13 +4,13 @@ import java.io.File;
 
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.platform.NativeImage;
+import com.mojang.blaze3d.resource.ResourceHandle;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.arguments.StringArgumentType;
 import com.mojang.brigadier.context.CommandContext;
 
 import de.m_marvin.holostruct.HoloStruct;
-import de.m_marvin.holostruct.client.holograms.rendering.posteffect.PostChainHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -73,9 +73,9 @@ public class DebugCommand {
 		
 		try {
 			
-			PostChainHandler postChain = HoloStruct.CLIENT.HOLORENDERER.getPostEffectHandler();
-			if (postChain != null) {
-				RenderTarget framebuffer = postChain.getTarget(framebufferName);
+			ResourceHandle<RenderTarget> targetHandle = HoloStruct.CLIENT.HOLORENDERER.getTargets().get(framebufferName);
+			if (targetHandle != null) {
+				RenderTarget framebuffer = targetHandle.get();
 				if (framebuffer != null) {
 					NativeImage frameimage = new NativeImage(framebuffer.width, framebuffer.height, false);
 					RenderSystem.bindTexture(framebuffer.getColorTextureId());

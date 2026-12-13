@@ -17,6 +17,7 @@ import de.m_marvin.holostruct.client.commands.StatusCommand;
 import de.m_marvin.holostruct.client.event.ClientBlockEvent;
 import de.m_marvin.holostruct.client.event.ClientLanguageInjectEvent;
 import de.m_marvin.holostruct.client.holograms.HologramManager;
+import de.m_marvin.holostruct.client.holograms.ViewModeManager;
 import de.m_marvin.holostruct.client.holograms.rendering.HolographicRenderer;
 import de.m_marvin.holostruct.client.levelbound.Levelbound;
 import de.m_marvin.holostruct.client.levelbound.access.IRemoteLevelAccessor;
@@ -66,6 +67,8 @@ public class HoloStructClient {
 	public final PixelArtGenerator PIXELART_GENERATOR = new PixelArtGenerator();
 	/** The pixelart preview renderer used to render an image of the pixel art */
 	public final PreviewRenderer PIXELART_PREVIEW = new PreviewRenderer();
+	/** The view mode manager loads the list of available post effect shaders and their names for the view mode command */
+	public final ViewModeManager VIEW_MODE_MANAGER = new ViewModeManager();
 	
 	/**
 	 * Executor used to execute {@link CompletableFuture} tasks on the render thread

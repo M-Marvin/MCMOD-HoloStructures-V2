@@ -1,6 +1,6 @@
 {
-	"vanilla": "",
+	"vanilla": "minecraft:vanilla",
 	"holostruct:base": "holostruct:base",
-	"holostruct:scanline": "holostruct:base",
+	"holostruct:scanline": "holostruct:scanline",
 	"holostruct:creeper": "holostruct:creeper" 
 }
